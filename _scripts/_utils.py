@@ -20,6 +20,7 @@ def check_if_tools_installed(tools: list[str]) -> None:
 
 
 def get_repo_root() -> Path:
+    check_if_tools_installed(["git"])
     try:
         root_str = subprocess.run(
             ["git", "rev-parse", "--show-toplevel"],
