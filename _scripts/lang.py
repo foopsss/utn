@@ -3,11 +3,7 @@ import shutil
 import sys
 import textwrap
 
-from _lang_core import (
-    AbstractBackend,
-    LanguageBackends,
-    search_for_matching_files,
-)
+from _lang_core import AbstractBackend, get_backend_object
 
 
 def parse_cli_arguments() -> argparse.Namespace:
@@ -115,35 +111,17 @@ def show_compile_info(backend: AbstractBackend) -> None:
 
 def main() -> None:
     args = parse_cli_arguments()
-    source_code = search_for_matching_files(args.file)
-
-    available_backend = LanguageBackends.get(source_code.suffix, None)
-    if available_backend is None:
-        print(
-            "Se ha proporcionado un archivo que el script no sabe cómo"
-            " tratar."
-        )
-        sys.exit(1)
-
-    filename_stem = source_code.stem
-    file_parent_path = str(source_code.parent.absolute())
-    is_debug_build = bool(args.debug)
-
-    lang_file = available_backend(
-        filename=filename_stem,
-        path=file_parent_path,
-        debug_build=is_debug_build,
-    )
+    source_code = get_backend_object(args.file, args.debug)
 
     if args.compile or args.execute:
-        show_compile_info(lang_file)
+        show_compile_info(source_code)
 
     if args.compile:
-        lang_file.compile()
+        source_code.compile()
     elif args.execute:
-        lang_file.execute()
+        source_code.execute()
     elif args.remove:
-        lang_file.remove_files()
+        source_code.remove_files()
 
 
 if __name__ == "__main__":

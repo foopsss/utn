@@ -141,7 +141,7 @@ class AbstractBackend(ABC):
 
         subprocess.run(command, check=True, cwd=str(self.path))
 
-    def remove_files(self) -> None:
+    def remove_compiled_files(self) -> None:
         # Implementación compartida, pero parcial, del
         # método de borrado para todos los backends.
         # Posiblemente deba ser sobreescrita por las
@@ -180,8 +180,8 @@ class PascalBackend(AbstractBackend):
     def debug_flag(self) -> str:
         return "-g"
 
-    def remove_files(self) -> None:
-        super().remove_files()
+    def remove_compiled_files(self) -> None:
+        super().remove_compiled_files()
         # Remoción de TODOS los archivos con extensión ".o" y
         # extensión ".ppu" del directorio actual hacia abajo.
         # Este enfoque es medio nuclear pero cubre el caso de
@@ -289,3 +289,35 @@ def search_for_matching_files(file_name: str) -> Path:
         )
 
     return matches[0]
+
+
+def get_available_language_backend(source_file: Path) -> AbstractBackend:
+    available_backend = LanguageBackends.get(source_file.suffix, None)
+
+    if available_backend is None:
+        print(
+            "Se ha proporcionado un archivo que el script no sabe cómo"
+            " tratar."
+        )
+        sys.exit(1)
+
+    return available_backend
+
+
+def get_backend_object(
+    source_file_name: str, debug_build_required: bool
+) -> AbstractBackend:
+    source_file = search_for_matching_files(source_file_name)
+    language_backend = get_available_language_backend(source_file)
+
+    source_file_stem = source_file.stem
+    source_file_parent_path = str(source_file.parent.absolute())
+    is_debug_build = bool(debug_build_required)
+
+    backend_obj = language_backend(
+        filename=source_file_stem,
+        path=source_file_parent_path,
+        debug_build=is_debug_build,
+    )
+
+    return backend_obj
