@@ -1,4 +1,3 @@
-import functools
 import os
 import shutil
 import subprocess
@@ -83,7 +82,6 @@ class AbstractBackend(ABC):
         pass
 
     @property
-    @functools.cache
     def compiler(self) -> str:
         return self._resolve_tool(
             env_var="COMPILER", admitted_tools=self.admitted_compilers
@@ -94,7 +92,6 @@ class AbstractBackend(ABC):
         pass
 
     @property
-    @functools.cache
     def used_compiler_flags(self) -> list[str]:
         override_flags = os.getenv("OVERRIDE_FLAGS", None)
         add_flags = os.getenv("ADD_FLAGS", "")
@@ -107,7 +104,6 @@ class AbstractBackend(ABC):
         return flags
 
     @property
-    @functools.cache
     def debugger(self) -> str:
         return self._resolve_tool(
             env_var="DEBUGGER", admitted_tools=self.admitted_debuggers
