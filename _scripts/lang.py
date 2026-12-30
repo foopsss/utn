@@ -121,7 +121,7 @@ def main() -> None:
     elif args.execute:
         source_code.execute()
     elif args.remove:
-        source_code.remove_files()
+        source_code.remove_compiled_files()
 
 
 if __name__ == "__main__":
