@@ -3,6 +3,7 @@ import os
 import shutil
 import subprocess
 import sys
+import textwrap
 
 from abc import ABC, abstractmethod
 from pathlib import Path
@@ -321,3 +322,48 @@ def get_backend_object(
     )
 
     return backend_obj
+
+
+def show_info(backend: AbstractBackend) -> None:
+    flags_str = (
+        " ".join(backend.used_compiler_flags)
+        if backend.used_compiler_flags
+        else "ninguno"
+    )
+
+    raw_lines = [
+        f"Archivo: {backend.filename}{backend.file_extension}",
+        f"Ubicación: {backend.path}",
+        f"Compilador: {backend.compiler}",
+        f"Parámetros de compilación: {flags_str}",
+        f"Depurador: {backend.debugger}"
+    ]
+
+    # Obtención del ancho de la ventana de terminal actual.
+    # Se utiliza un valor por defecto de 80 caracteres en caso de fallo.
+    terminal_columns = shutil.get_terminal_size(fallback=(80, 24)).columns
+
+    # Determinación de la máxima longitud de línea posible con
+    # las dimensiones de terminal actuales. Se dejan 4 dígitos de
+    # espacio al final con la finalidad de tener algo de espacio
+    # para que los bordes se muestren bien.
+    max_text_width = terminal_columns - 4
+
+    # Ajuste de líneas que exceden el ancho de la terminal.
+    wrapped_lines = []
+    for line in raw_lines:
+        # textwrap.wrap se encarga de dividir strings largos sin cortar
+        # palabras.
+        wrapped = textwrap.wrap(line, width=max_text_width)
+        wrapped_lines.extend(wrapped)
+
+    # Hay que averiguar cuál es la línea más larga, tras el ajuste
+    # para que las líneas quepan dentro de las dimensiones de la
+    # terminal.
+    max_length = max(len(line) for line in wrapped_lines)
+
+    # Impresión de la información deseada, propiamente formateada.
+    print(f"╔{'═' * (max_length + 2)}╗")
+    for line in wrapped_lines:
+        print(f"║ {line.ljust(max_length)} ║")
+    print(f"╚{'═' * (max_length + 2)}╝")

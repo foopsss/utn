@@ -1,9 +1,7 @@
 import argparse
-import shutil
 import sys
-import textwrap
 
-from _lang_core import AbstractBackend, get_backend_object
+from _lang_core import get_backend_object, show_info
 
 
 def parse_cli_arguments() -> argparse.Namespace:
@@ -65,56 +63,12 @@ def parse_cli_arguments() -> argparse.Namespace:
     return args
 
 
-def show_compile_info(backend: AbstractBackend) -> None:
-    flags_str = (
-        " ".join(backend.used_compiler_flags)
-        if backend.used_compiler_flags
-        else "ninguno"
-    )
-
-    raw_lines = [
-        f"Archivo: {backend.filename}{backend.file_extension}",
-        f"Ubicación: {backend.path}",
-        f"Compilador utilizado: {backend.compiler}",
-        f"Parámetros de compilación: {flags_str}",
-    ]
-
-    # Obtención del ancho de la ventana de terminal actual.
-    # Se utiliza un valor por defecto de 80 caracteres en caso de fallo.
-    terminal_columns = shutil.get_terminal_size(fallback=(80, 24)).columns
-
-    # Determinación de la máxima longitud de línea posible con
-    # las dimensiones de terminal actuales. Se dejan 4 dígitos de
-    # espacio al final con la finalidad de tener algo de espacio
-    # para que los bordes se muestren bien.
-    max_text_width = terminal_columns - 4
-
-    # Ajuste de líneas que exceden el ancho de la terminal.
-    wrapped_lines = []
-    for line in raw_lines:
-        # textwrap.wrap se encarga de dividir strings largos sin cortar
-        # palabras.
-        wrapped = textwrap.wrap(line, width=max_text_width)
-        wrapped_lines.extend(wrapped)
-
-    # Hay que averiguar cuál es la línea más larga, tras el ajuste
-    # para que las líneas quepan dentro de las dimensiones de la
-    # terminal.
-    max_length = max(len(line) for line in wrapped_lines)
-
-    # Impresión de la información deseada, propiamente formateada.
-    print(f"╔{'═' * (max_length + 2)}╗")
-    for line in wrapped_lines:
-        print(f"║ {line.ljust(max_length)} ║")
-    print(f"╚{'═' * (max_length + 2)}╝")
-
-
 def main() -> None:
     args = parse_cli_arguments()
     source_code = get_backend_object(args.file, args.debug)
 
     if args.compile or args.execute:
-        show_compile_info(source_code)
+        show_info(source_code)
 
     if args.compile:
         source_code.compile()
