@@ -9,6 +9,14 @@ from pathlib import Path
 
 from _utils import check_if_tools_installed, get_repo_root
 
+# Colecciones a utilizar.
+ADMITTED_ENVIRONMENT_VARIABLES = [
+    "ADD_FLAGS",
+    "COMPILER",
+    "DEBUGGER",
+    "OVERRIDE_FLAGS",
+]
+
 
 # Backends para procesamiento de archivos.
 class AbstractBackend(ABC):
@@ -332,7 +340,7 @@ def show_info(backend: AbstractBackend) -> None:
         f"Ubicación: {backend.path}",
         f"Compilador: {backend.compiler}",
         f"Parámetros de compilación: {flags_str}",
-        f"Depurador: {backend.debugger}"
+        f"Depurador: {backend.debugger}",
     ]
 
     # Obtención del ancho de la ventana de terminal actual.
